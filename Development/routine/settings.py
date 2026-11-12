@@ -13,7 +13,7 @@ from .vendor.fkp.persistence import dump
 
 TASKS = {"payment_online": "Payment Online", "performance": "Performance",
          "customer_documents": "Customer Documents", "enforcement": "Enforcement",
-         "performance_success_rate": "Performance Success Rate"}
+         "performance_success_rate": "Performance Success Rate", "quarterly_daily": "Quarterly Performance"}
 
 
 def default_settings():
@@ -32,9 +32,13 @@ def default_settings():
         "store_name":seed["outlook"]["store_name"],"folder_path":["กล่องจดหมายเข้า","Performance"],
         "network_folder":r"\\10.0.0.243\pgp-data$","subject_regex":r".*Performance\s+success\s+rate.*",
     }
+    flows["quarterly_daily"] = {
+        **{name: deepcopy(flows["performance"][name]) for name in ("store_name", "folder_path", "network_folder")},
+        "enabled": False, "label": TASKS["quarterly_daily"], "processor": "quarterly_daily", "subject_regex": r".*",
+    }
     seed["forward_mail"]["workflow_recipients"].setdefault("performance_success_rate",{"to":[],"cc":[]})
     for name, flow in flows.items():
-        flow["extra_inbox"] = name in ("customer_documents","performance_success_rate")
+        flow["extra_inbox"] = name in ("customer_documents","performance_success_rate","quarterly_daily")
     runtime = resource_root() / "runtime"
     return {
         "version": 2, "logs_root": r"\\10.0.0.97\Z Log Bot\FKP Routine System Log",
@@ -123,6 +127,14 @@ def load(path=None):
     saved_workflows=saved.pop("workflows",{})
     for name,flow in saved_workflows.items():
         values["workflows"].setdefault(name,{}).update(flow)
+    if "quarterly_daily" not in saved_workflows:
+        for field in ("store_name", "folder_path", "network_folder"):
+            values["workflows"]["quarterly_daily"][field] = deepcopy(values["workflows"]["performance"][field])
+    values["workflows"]["quarterly_daily"]["label"] = TASKS["quarterly_daily"]
+    if "mail" in saved:
+        defaults = values["mail"]["workflow_recipients"]["quarterly_daily"]
+        recipients = saved["mail"].setdefault("workflow_recipients", {})
+        recipients["quarterly_daily"] = {**defaults, **recipients.get("quarterly_daily", {})}
     values.update(saved)
     # Managed tools follow the running release; private key folders and custom tools stay intact.
     import re
@@ -149,7 +161,7 @@ def save(values, path=None):
 
 
 def task_config(values, task):
-    name = TASKS[task]
+    name = "Quarterly_Daily" if task == "quarterly_daily" else TASKS[task]
     return {"logs": str(Path(values["logs_root"]) / name),
             "output": str(Path(values["output_root"]) / name),
             "database": values["database"], "payment_database": values["payment_database"]}
@@ -172,6 +184,8 @@ def runtime_settings(values, task):
     if task in ("enforcement","performance_success_rate"):
         mail["enabled"] = True
         mail["zip_password_required"] = True
+    if task == "quarterly_daily":
+        mail.update(enabled=bool(mail["to"]), zip_attachment=True)
     mail["zip_password"] = values["secrets"].get("zip_password", "")
     return {"scan": scan, "mail": mail, "decrypt": {
                 "enabled": True, "gpg_path": values["gpg_path"], "gpg_home": values["gpg_home"],
@@ -184,7 +198,8 @@ def dependency_checks(values, task, write_probe=False, include_delivery=True):
     """Read-only checks; never change ACLs, trust policies, registry or Office."""
     import winreg
     problems = []
-    if values["mail"].get("zip_attachment") and values["mail"].get("zip_password_required") and not values["secrets"].get("zip_password"):
+    database_only = task == "quarterly_daily"
+    if not database_only and values["mail"].get("zip_attachment") and values["mail"].get("zip_password_required") and not values["secrets"].get("zip_password"):
         problems.append("ยังไม่ได้ตั้งรหัส ZIP ของผู้ใช้นี้")
     if task == "enforcement":
         recipients = values["mail"].get("workflow_recipients", {}).get(task, {}).get("to", [])
@@ -197,12 +212,12 @@ def dependency_checks(values, task, write_probe=False, include_delivery=True):
     if task=="performance_success_rate":
         if not values["mail"].get("zip_attachment",True) or not values["secrets"].get("zip_password"):
             problems.append("Success Rate ต้องเปิด ZIP และใส่รหัสก่อนส่ง")
-    if task!="enforcement" and include_delivery:
+    if task not in ("enforcement", "quarterly_daily") and include_delivery:
         recipients=values["mail"].get("workflow_recipients",{}).get(task,{}).get("to",[])
         if not recipients or not str(values["mail"].get("send_from","")).strip():
             problems.append("ระบุผู้ส่งและผู้รับของ "+TASKS[task])
     required = ["Outlook.Application"]
-    if task == "performance":
+    if task in ("performance", "quarterly_daily"):
         required += ["Excel.Application", "DAO.DBEngine.120"]
     elif task == "payment_online":
         required += ["DAO.DBEngine.120"]
@@ -223,7 +238,16 @@ def dependency_checks(values, task, write_probe=False, include_delivery=True):
         problems.append("ไม่พบ Access Payment")
     if task == "performance" and not Path(values["database"]).is_file():
         problems.append("ไม่พบ Access Daily")
-    for field in ("logs_root", "output_root"):
+    if database_only:
+        if not Path(values["database"]).is_file():
+            problems.append("เปิดฐาน Quarterly ไม่ได้: " + values["database"])
+        source = values["workflows"][task]["network_folder"]
+        try:
+            with os.scandir(source):
+                pass
+        except OSError:
+            problems.append("เปิดโฟลเดอร์ไฟล์ Quarterly ไม่ได้: " + source)
+    for field in (("logs_root",) if database_only else ("logs_root", "output_root")):
         directory = Path(values[field])
         existing = next((p for p in [directory, *directory.parents] if p.exists()), None)
         if existing is None or not existing.is_dir() or not os.access(existing, os.R_OK):

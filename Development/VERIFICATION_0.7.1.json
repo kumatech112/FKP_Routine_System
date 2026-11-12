@@ -1,0 +1,87 @@
+{
+  "status": "verified",
+  "version": "0.7.1",
+  "packaged": {
+    "version": "0.7.1",
+    "reference_version": "6.4.1",
+    "reference_revision": "6d5df1e0bd76dcb66c8ce13476887c4c74d31361",
+    "unit_tests_passed": 139,
+    "frozen_modules": {
+      "routine.vendor.fkp.daily": {
+        "source": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Development\\routine\\vendor\\fkp\\daily.py",
+        "sha256": "40f3d5d85225a97b430a586422eb153f6bb74d6bbc55a58b4cdcbb57b21ea9a7",
+        "equals_frozen": true
+      },
+      "routine.daily": {
+        "source": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Development\\routine\\daily.py",
+        "sha256": "d9836128b009ded55a4e862813a9b993a37f99df9a3fabc66e9f4f8e745f1b7a",
+        "equals_frozen": true
+      },
+      "routine.service": {
+        "source": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Development\\routine\\service.py",
+        "sha256": "8fbbe50d8ebf25d114ebbb4b4e046e24cc8354f8e3fed49b999bc0f9c0cdc8f5",
+        "equals_frozen": true
+      },
+      "routine.quarterly_daily": {
+        "source": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Development\\routine\\quarterly_daily.py",
+        "sha256": "bd56ca8f9537955a54380b9977e8963bab132e69afd726bf4be0b0504ffbd36f",
+        "equals_frozen": true
+      },
+      "routine": {
+        "source": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Development\\routine\\__init__.py",
+        "sha256": "d8a2590d230e1bb292f3603160ead9e198a16315f4c237d48c3b08661dcbd36e",
+        "equals_frozen": true
+      }
+    },
+    "reference_frozen_engine_identical": true,
+    "packaged_template_sha256": {
+      "Daily_Recovery_Performance.xls": "2ba59a018675d3f3704e38f03d9a34aeca681c73082dacacb74a0fe8d0955d3c",
+      "index Bucket.xls": "346c1b12eeaba0e3c8fa2a34fb9dddd4a55487b8de82b9e6274142fdb8d1c0ab"
+    },
+    "exe_sha256": "41daab3f672e0b5030812d15061292abd062f7519b143e7d6b816ee1a6a9687d",
+    "idle_launch": {
+      "token_elevation": 0,
+      "exit_code": 0
+    }
+  },
+  "reports": {
+    "status": "verified",
+    "records": 1218,
+    "old_fixture_record_count": 1218,
+    "oa15_rows_yellow_bold": {
+      "01": 182,
+      "02": 182,
+      "03": 124,
+      "04": 124,
+      "05": 124
+    },
+    "sheets_per_stage": 10,
+    "no_copied_controls": true,
+    "mail_zip_contains_only_stage_01": true,
+    "stages_sha256": {
+      "01": "af3d955973dcba2fa14bc0dd1f992d386b0e05ffad1b625e11dbcefdfb330ff0",
+      "02": "b8af8bf8db15d799c57b7111ec4597f8b7c79eed4a1638a069d674062ca38ea0",
+      "03": "2409a2665cac034caebfc4d2602acad24f5e0da00eab41b8237ccf71f805bf96",
+      "04": "f2edce91f91dcbeb8e88449db05674d426bff337ec9f79566b848e7a466b233a",
+      "05": "671ef546d03edcf0eddb01670306a2293ac9a72610c0371442d113147d46dbee"
+    },
+    "source_and_templates_unchanged": true,
+    "database_writes": 0,
+    "emails_sent": 0
+  },
+  "promotion": {
+    "status": "promoted",
+    "version": "0.7.1",
+    "old_release_cleanup": {
+      "FKP_Routine_System_0.7.0": "archived",
+      "FKP_Routine_System_0.6.9": "archived"
+    },
+    "backup_folder": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Archive\\ReleasesReplaced_20261110_054213",
+    "main_shortcut": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\FKP_Routine_System.lnk",
+    "current_target": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Program\\FKP_Routine_System_0.7.1\\FKP_Routine_System.exe",
+    "program_items": [
+      "FKP_Routine_System_0.7.1"
+    ],
+    "exe_sha256": "41daab3f672e0b5030812d15061292abd062f7519b143e7d6b816ee1a6a9687d"
+  }
+}

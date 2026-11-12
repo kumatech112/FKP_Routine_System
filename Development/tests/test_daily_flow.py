@@ -294,6 +294,7 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(engine.call_args.args[1], "daily")
         self.assertNotIn("BAYKAMC", engine.call_args.args[2])
         self.assertEqual(result.mail_file.name, "01_source_Oct26.xlsx")
+        self.assertEqual(result.mail_hash, artifacts.mail_hash)
 
     def test_daily_keeps_oa15_zero_while_adjust_rejects_it(self):
         grid = [[None] * 12 for _ in range(6)]
@@ -327,6 +328,20 @@ class Saved05Tests(unittest.TestCase):
         del cells["I20"]
         package = SimpleNamespace(sheets={"FC": "", "SummaryByOACode": ""}, cells=lambda sheet: cells)
         with patch("routine.daily.Package", return_value=package):
+            with self.assertRaises(ValidationError):
+                records_from_05("05_Daily_Oct26.xlsx", ("FC",))
+
+    def test_import_normalizes_excel_serials_and_rejects_partial_days(self):
+        from datetime import date
+        from routine.vendor.fkp.daily import excel_serial
+
+        cells = self.cells()
+        cells["J20"]["value"] = excel_serial(date(2026, 10, 27))
+        cells["K20"]["value"] = excel_serial(date(2026, 10, 29))
+        package = SimpleNamespace(sheets={"FC": "", "SummaryByOACode": ""}, cells=lambda sheet: cells)
+        with patch("routine.daily.Package", return_value=package):
+            self.assertEqual(records_from_05("05_Daily_Oct26.xlsx", ("FC",)), (record(),))
+            cells["J20"]["value"] += 0.5
             with self.assertRaises(ValidationError):
                 records_from_05("05_Daily_Oct26.xlsx", ("FC",))
 

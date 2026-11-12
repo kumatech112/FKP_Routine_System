@@ -75,8 +75,9 @@ class Application(BaseApplication):
         frame.grid(row=0,column=0,sticky="ew",pady=(0,8))
         self.monitor_tree=frame.tree
         self.monitor_tree.configure(height=len(TASKS))
-        for name,width in (("task",170),("state",250),("last",165),("matched",70),("store",245),("folder",170)):
+        for name,width in (("task",170),("state",320),("last",165),("matched",70),("store",245),("folder",170)):
             self.monitor_tree.column(name,width=width,stretch=name=="state",anchor="e" if name=="matched" else "w")
+        self.monitor_tree.column("state", minwidth=320)
         log=ttk.LabelFrame(self.status_page,text="บันทึกการตรวจเมล",padding=8)
         log.grid(row=1,column=0,sticky="nsew")
         log.columnconfigure(0,weight=1);log.rowconfigure(0,weight=1)
@@ -212,7 +213,7 @@ class Application(BaseApplication):
         ttk.Checkbutton(email, text="แสดงรหัส", variable=show,
             command=lambda: [e.configure(show="" if show.get() else "*") for e in secret_entries]).grid(row=5, column=1, sticky="w")
         self.recipient_vars = {}
-        for number, key in enumerate(("payment_online", "performance", "customer_documents", "enforcement", "performance_success_rate")):
+        for number, key in enumerate(TASKS):
             group = self.config_values["mail"].get("workflow_recipients", {}).get(key, {"to": [], "cc": []})
             self.recipient_vars[key] = {f: tk.StringVar(value="; ".join(group.get(f, []))) for f in ("to", "cc")}
             field(email, 6+2*number, TASKS[key]+" To", self.recipient_vars[key]["to"])
@@ -254,8 +255,9 @@ class Application(BaseApplication):
         values["mail"].update(send_from=self.mail_vars["send_from"].get(), body_prefix=self.mail_vars["body_prefix"].get(),
             send_immediately=self.mail_vars["mode"].get()=="send", zip_attachment=self.mail_vars["zip"].get())
         for key, group in self.recipient_vars.items():
-            values["mail"].setdefault("workflow_recipients", {})[key] = {
-                f: [s.strip() for s in var.get().split(";") if s.strip()] for f, var in group.items()}
+            recipients = values["mail"].setdefault("workflow_recipients", {}).setdefault(key, {})
+            recipients.update({f: [s.strip() for s in var.get().split(";") if s.strip()]
+                               for f, var in group.items()})
         for key, group in self.flow_vars.items():
             for name, var in group.items():
                 value = var.get()

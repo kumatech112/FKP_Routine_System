@@ -1,0 +1,50 @@
+{
+  "status": "verified",
+  "version": "0.7.3",
+  "source_commit_is_base_revision": true,
+  "unit_tests_passed": 142,
+  "checks": {
+    "version": "0.7.3",
+    "mode": "package",
+    "frozen_source_sha256": {
+      "routine": "1b4af09032d2cada27afb89dafc99aeca6935274429f7f918a9ba6ef44527a1d",
+      "routine.settings": "ef0a7e5d6c0d65263c043c98f437c5773a1d281fb55ea2162fe2424efe7b7446",
+      "routine.monitoring": "ccc5a5f638bba74f4b1dfacf96b651fbe2afb34389694a373496b1353b6fb1d3",
+      "routine.quarterly_daily": "a9bd538dc50ed31649bc00470679ff11634dec09d2f2b9e8a4f23816ab444090",
+      "routine.workflows": "f7f921da36e84d15cd62cafabd92300b7ec305d3eb4cf7d504ca4bbe519df383",
+      "routine.outlook": "79ad1928290cdf286abdf6f21d6f4a76393a91eb6595c2aa9f322bc71784124b",
+      "routine.ui_all": "4adf083a462da0d789ad514af7846428cef787bfd214e8ff862b4865aaf78e31"
+    },
+    "frozen_quarterly_tests_passed": 9,
+    "exe_sha256": "8c1dd205a76243c09d7eb04d82a9237d152b3e58b738642d42abccc9da3f5ff7",
+    "quarterly_confirmation": {
+      "migrated_recipient": "datasupport@tradeconnection.co.th",
+      "blank_disables": true,
+      "always_sends_after_readback": true
+    },
+    "monitor": {
+      "tab_count": 3,
+      "status": "นำเข้าล่าสุด 4,390 แถว (261110) | รอ 261109",
+      "text_pixels": 292,
+      "column_pixels": 320,
+      "window_pixels": 1000
+    },
+    "packaged_launch": {
+      "token_elevation": 0,
+      "exit_code": 0
+    },
+    "status": "verified",
+    "production_database_writes": 0,
+    "emails_sent": 0
+  },
+  "production_send_test": "not run",
+  "promotion": {
+    "shortcut": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\FKP_Routine_System.lnk",
+    "target": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Program\\FKP_Routine_System_0.7.3\\FKP_Routine_System.exe",
+    "backup": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Archive\\ReleasesReplaced_20261110_113658",
+    "previous_release": "archived",
+    "program_items": [
+      "FKP_Routine_System_0.7.3"
+    ]
+  }
+}

@@ -66,8 +66,12 @@ def find_archive(scan, match, body=""):
     return (encrypted or candidates)[0]
 
 
-def extract_payload(archive, job, decrypt, allow_pdf=False):
+def extract_payload(archive, job, decrypt, allow_pdf=False, expected_archive_hash=None):
     staged = copy_new(archive, job.folder / Path(archive).name)
+    if expected_archive_hash is not None:
+        if digest(staged) != expected_archive_hash:
+            raise ValidationError("ไฟล์ Quarterly เปลี่ยนระหว่างคัดลอก")
+        job.sources.append((str(staged), expected_archive_hash))
     if staged.suffix.lower() in (".gpg", ".pgp"):
         if not decrypt.get("enabled"):
             raise ValidationError("ยังไม่ได้เปิดถอด PGP")

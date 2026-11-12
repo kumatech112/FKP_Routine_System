@@ -95,6 +95,12 @@
         "cc": [
           "CC Data"
         ]
+      },
+      "quarterly_daily": {
+        "to": [
+          "datasupport@tradeconnection.co.th"
+        ],
+        "cc": []
       }
     },
     "body_prefix": "Pornpeera BOT System.",

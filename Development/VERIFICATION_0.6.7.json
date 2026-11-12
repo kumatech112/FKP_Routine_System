@@ -1,0 +1,63 @@
+{
+  "version": "0.6.7",
+  "status": "verified",
+  "unit_tests_passed": 131,
+  "new_timestamp_tests": 5,
+  "commands": [
+    "python -m py_compile routine/outlook.py tests/test_performance_received_time.py",
+    "python -m unittest discover -s tests -v",
+    "python build.py (PyInstaller 6.20.0 isolated tooling)",
+    "python Archive/verification_0.6.7_performance/verify_readonly.py",
+    "python Archive/verification_0.6.7_performance/verify_launch.py"
+  ],
+  "readonly_matching": {
+    "status": "verified",
+    "frozen_outlook_equals_source": true,
+    "exe_sha256": "0c71d85c29e61f0046d988abf88c1432e7809845a84a679da6bcf02192064be8",
+    "outlook_source_sha256": "6aba2ae70b31f5632acadc31ee419113c8b22efc5ffec7dfb7cde3a5ef47bae7",
+    "mail_subject": "Report Daily Recovery Performance Nov'26 สำหรับสำนักกฎหมาย as of 05/11/2026",
+    "raw_com_received": "2026-11-06T17:09:57+00:00",
+    "old_bangkok_conversion": "2026-11-07T00:09:57+07:00",
+    "corrected_bangkok_received": "2026-11-06T17:09:57+07:00",
+    "asof": "05112026",
+    "received_date": "261106",
+    "matched_filename": "261106_A1015_A1015_Daily_Recovery_Performance_Nov26.zip.gpg",
+    "live_source_available": false,
+    "archived_source_observed": "\\\\10.0.0.243\\pgp-data$\\03 Check\\261106_A1015_A1015_Daily_Recovery_Performance_Nov26.zip.gpg",
+    "archive_replayed": false,
+    "mail_state_unchanged": true,
+    "production_profile_unchanged": true,
+    "production_emails_sent": 0,
+    "production_database_writes": 0,
+    "production_jobs_started": 0
+  },
+  "packaged_launch": {
+    "status": "verified",
+    "token_elevation": 0,
+    "exit_code": 0,
+    "production_start_clicked": false,
+    "production_emails_sent": 0,
+    "production_database_writes": 0
+  },
+  "bundle_sidecars_present": true,
+  "private_profile_or_database_files_in_bundle": [],
+  "production_emails_sent": 0,
+  "production_database_writes": 0,
+  "production_jobs_started": 0,
+  "archive_replayed": false,
+  "existing_release_and_shortcut_preserved": true,
+  "other_workflows_timestamp_behavior_changed": false,
+  "not_run": [
+    "Production report processing, SQL import and email delivery were not run.",
+    "Another Windows account was not available.",
+    "Live input selection at final verification: source had moved to 03 Check; exact name was verified in an isolated fixture using the live mail match."
+  ],
+  "screenshot_note": "Initial desktop screenshot was occluded; the PrintWindow capture is the window evidence.",
+  "source_files": {
+    "Development/routine/outlook.py": "6aba2ae70b31f5632acadc31ee419113c8b22efc5ffec7dfb7cde3a5ef47bae7",
+    "Development/routine/__init__.py": "17a74cad85ed9c8c68550221427aba8b5208bb0887a9e67164c1d38548ebdaf3",
+    "Development/tests/test_performance_received_time.py": "8058e610e010aa2337ae108216d02808299615bde911c7805e36c0bfb628e2c3",
+    "README.md": "8792dda4140749757881b3345ceda59006e4633f5a64fa0fc0245ed61edcf333"
+  },
+  "source_commit_is_base_revision": true
+}

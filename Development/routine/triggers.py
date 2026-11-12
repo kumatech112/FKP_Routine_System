@@ -18,6 +18,20 @@ RULES={
  'enforcement':re.compile(PREFIX+r'(?P<decision>Approval|Reject)_Enforcement(?P<bank>(?:_[A-Za-z][A-Za-z0-9-]*)*)_(?P<doc_date>\d{8})(?P<variant>(?:_\d+)?(?:\(\d+\))?)'+ENDING,re.I),
 }
 
+QUOTED_MAIL = re.compile(
+    r"^[ \t]*(?:-{2,}[ \t]*(?:Original Message|Forwarded Message)[ \t]*-{2,}[ \t]*\r?$"
+    r"|(?:From|จาก)[ \t]*:[^\r\n]*\r?\n"
+    r"[ \t]*(?:Sent|Date|ส่ง|ส่งเมื่อ|วันที่ส่ง|วันที่)[ \t]*:[^\r\n]*\r?\n"
+    r"[ \t]*(?:To|ถึง|Subject|เรื่อง)[ \t]*:)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def current_document_body(body):
+    """Return the customer document instructions above the quoted mail thread."""
+    quoted = QUOTED_MAIL.search(body)
+    return body[:quoted.start()] if quoted else body
+
 
 def clean(text):
     text=html.unescape(unicodedata.normalize('NFKC',str(text or '')))
@@ -80,8 +94,13 @@ def one(values,label):
 
 
 def match_mail(task,subject,body,attachments=(),received_date=None,legacy_rule=None):
+    if task == 'customer_documents':
+        body = current_document_body(body or '')
     subject,body=clean(subject),clean(body)
     if re.match(r'(?i)^\s*(?:(?:FW|FWD|RE):\s*)*(?:Recall:|เรียกคืน)',subject):return None
+    if task == 'quarterly_daily':
+        from .quarterly_daily import match_notice
+        return match_notice(subject, body, received_date)
     sources=[('Body',body),('ชื่อไฟล์แนบ','\n'.join(attachments)),('Subject',subject)]
     selected=[];matched_by=None
     body_tasks={other for other in RULES if names(body,other)}

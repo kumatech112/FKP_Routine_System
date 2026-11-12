@@ -15,7 +15,9 @@ ENFORCEMENT = re.compile(
 
 
 def body_names(body, task):
-    from .triggers import names
+    from .triggers import current_document_body, names
+    if task == 'customer_documents':
+        body = current_document_body(body or '')
     return [item['name'] for item in names(body,task)]
 
 

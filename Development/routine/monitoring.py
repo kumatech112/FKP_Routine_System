@@ -39,7 +39,7 @@ class MonitorState:
                        store=event["store"],folder=event["folder"])
             if event["phase"]=="checked":
                 row.update(last_checked=event["time"],matched=event["matched"])
-        elif event["kind"]=="poll_wait" and row["phase"]=="attention":
+        elif event["kind"]=="poll_wait" and row["phase"] in ("attention","verified"):
             row["next_check"]=event["next_check"]
         elif event["kind"]=="poll_wait" and row["phase"]!="error":
             row.update(phase="waiting",step="รอรอบถัดไป",next_check=event["next_check"])
@@ -49,7 +49,9 @@ class MonitorState:
             row.update(phase="complete",step=event["receipt"]["details"])
         elif event["kind"]=="status":
             row["step"]=event["step"]
-            if event.get("attention"):
+            if event.get("verified_import"):
+                row.update(phase="verified",next_check=None)
+            elif event.get("attention"):
                 row.update(phase="attention",next_check=None)
 
     def stopped(self):

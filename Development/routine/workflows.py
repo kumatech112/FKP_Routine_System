@@ -25,6 +25,8 @@ from .vendor.fkp.persistence import digest, dump, lease, now, publish_outputs, r
 class FileWorkflowService(PerformanceService):
     def __init__(self, values, task, stop=None, notify=None, outlook=None):
         self.values, self.task = values, task
+        self.quarterly_retries = set()
+        self.quarterly_intake_retries = set()
         super().__init__(task_config(values, task), stop, notify, outlook=outlook,
                          legacy_loader=lambda _: runtime_settings(values, task))
 
@@ -32,17 +34,28 @@ class FileWorkflowService(PerformanceService):
         runtime = runtime_settings(self.values, self.task)
         outlook = self.outlook or Outlook()
         completed = []
+        quarterly = self.task == "quarterly_daily"
+        quarterly_pending = set()
+        quarterly_issues = []
+        quarterly_failed_mail = {}
+
+        def report_issue(detail):
+            if quarterly:
+                quarterly_issues.append(detail)
+            else:
+                self.notify({"kind":"status","attention":True,"step":TASKS[self.task]+": "+detail})
+
         from .monitoring import scan_mail
         for reference in scan_mail(outlook,runtime["scan"],self.notify,self.task):
             if self.stop is not None and self.stop.is_set():
                 break
             if reference.match.get('trigger_error'):
-                self.notify({'kind':'status','attention':True,'step':TASKS[self.task]+': '+reference.match['trigger_error']})
+                report_issue(reference.match["trigger_error"])
                 continue
             try:
                 candidates=self.candidates(reference,runtime,outlook)
             except (OSError,ValidationError) as error:
-                self.notify({'kind':'status','attention':True,'step':TASKS[self.task]+': '+str(error)})
+                report_issue(str(error))
                 continue
             if self.task == "enforcement":
                 if not candidates:
@@ -67,24 +80,72 @@ class FileWorkflowService(PerformanceService):
                     completed.append(receipt)
                 continue
             for source, logical_name in candidates:
-                if source is None:
+                if source is None and not quarterly:
                     from .intake_status import missing_source_note
-                    self.notify({"kind":"status","attention":True,"step":TASKS[self.task]+": "+missing_source_note(runtime,reference.match,self.task,logical_name)})
+                    report_issue(missing_source_note(runtime,reference.match,self.task,logical_name))
                     continue
                 unit_key = hashlib.sha256((mail_key(reference)+"\0"+logical_name.casefold()).encode()).hexdigest()
                 if unit_key in self.ledger.data["mails"]:
                     old_key=self.ledger.data["mails"][unit_key].get("file")
                     old=self.ledger.data["files"].get(old_key,{})
+                    if (quarterly and source is not None and old_key not in self.quarterly_intake_retries
+                            and old.get("status") == "failed"
+                            and old.get("database") == old.get("mail") == "not_requested"
+                            and old.get("stage") == "อ่านข้อมูล Quarterly"
+                            and "FileNotFoundError" in old.get("last_error", "")):
+                        self.quarterly_intake_retries.add(old_key)
+                        receipt = self.process_unit(reference, source, runtime, outlook, unit_key,
+                                                    retry_key=old_key)
+                        if receipt:
+                            completed.append(receipt)
+                            if receipt["status"] == "success":
+                                continue
+                        old = self.ledger.data["files"][old_key]
                     if old.get("status") in ("failed","cancelled","processing"):
                         detail=old.get("last_error") or "มีงานเดิมค้าง ต้องตรวจบันทึกก่อนเริ่มซ้ำ"
-                        self.notify({"kind":"status","attention":True,"step":TASKS[self.task]+": "+logical_name+": "+detail+" | "+str(old.get("job",""))})
+                        report_issue(logical_name+": "+detail+" | "+str(old.get("job","")))
+                    if quarterly and old.get("database") == "verified" and old.get("mail") == "failed":
+                        quarterly_failed_mail[old_key] = (reference, unit_key)
+                    continue
+                if source is None:
+                    quarterly_pending.add(logical_name)
                     continue
                 receipt = self.process_unit(reference, source, runtime, outlook, unit_key)
                 if receipt:
                     completed.append(receipt)
+                    if quarterly and receipt["status"] != "success":
+                        report_issue(receipt["details"])
+        if quarterly and (self.stop is None or not self.stop.is_set()):
+            from .quarterly_daily import latest_import_note
+
+            if quarterly_failed_mail and runtime["mail"]["enabled"]:
+                files = self.ledger.data["files"]
+                latest_key = max((key for key, item in files.items() if item.get("database") == "verified"),
+                                 key=lambda key: Path(files[key]["source"]).name, default=None)
+                if latest_key in quarterly_failed_mail and latest_key not in self.quarterly_retries:
+                    reference, unit_key = quarterly_failed_mail[latest_key]
+                    completed.append(self.retry_quarterly_mail(reference, runtime, outlook, unit_key, latest_key))
+            pending = sorted(quarterly_pending, reverse=True)
+            if quarterly_issues:
+                self.notify({"kind":"status","attention":True,"step":TASKS[self.task]+": "+quarterly_issues[0],
+                             "issues":quarterly_issues,"pending_sources":pending})
+            else:
+                verified = latest_import_note(self.ledger.data["files"])
+                detail = verified
+                if detail and pending:
+                    stamps = ", ".join(dict.fromkeys(name.split("_", 1)[0] for name in pending))
+                    detail += " | รอ " + stamps
+                elif pending:
+                    detail = f"รอไฟล์ {pending[0]} ใน {runtime['scan']['network_folder']}"
+                if detail:
+                    self.notify({"kind":"status","attention":bool(pending),"verified_import":bool(verified),
+                                 "step":detail,"pending_sources":pending})
         return completed
 
     def candidates(self,reference,runtime,outlook):
+        if self.task == 'quarterly_daily':
+            from .quarterly_daily import find_source
+            return [(find_source(runtime['scan']['network_folder'], reference.match), reference.match['archive_base'])]
         if self.task=='payment_online':
             return [(payment_file(runtime['scan'],reference.match),'payment')]
         if self.task=='performance_success_rate':
@@ -124,28 +185,62 @@ class FileWorkflowService(PerformanceService):
         found=infer_sources(runtime['scan']['network_folder'],reference.match,self.task)
         return [(path,path.name) for path in found] or [(None,'รอชื่อไฟล์หรือไฟล์ที่ตรงเมล')]
 
-    def process_unit(self, reference, source, runtime, outlook, unit_key):
+    def process_unit(self, reference, source, runtime, outlook, unit_key, retry_key=None):
         if self.task == "enforcement":
             from .enforcement_flow import process_sources
             sources = source if isinstance(source, (list, tuple)) else [source]
             return process_sources(self, reference, sources, runtime, unit_key, outlook=outlook)
         fingerprint = digest(source)
-        if fingerprint in self.ledger.data["files"]:
+        if retry_key is not None and fingerprint != retry_key:
+            return None
+        if fingerprint in self.ledger.data["files"] and retry_key is None:
             previous = self.ledger.data["files"][fingerprint]
             self.ledger.data["mails"][unit_key] = {"file": fingerprint, "status": previous["status"]}
             self.ledger.save()
             return None
         job = RoutineJob(Path(self.settings["work"]) / (now().strftime("%Y%m%d_%H%M%S")+"_"+uuid.uuid4().hex[:8]),
                          self.settings, self.stop, self.notify)
+        previous_job = self.ledger.data["files"][fingerprint]["job"] if retry_key else None
         self.ledger.data["files"][fingerprint] = {
             "status": "processing", "database": "not_requested", "mail": "not_requested",
             "collect": "not_started", "source": str(source), "job": str(job.folder),
             "task": self.task, "host": socket.gethostname(),
         }
+        if previous_job:
+            self.ledger.data["files"][fingerprint]["previous_job"] = previous_job
         self.ledger.update(unit_key, fingerprint)
         forwarded = None
         stage="เตรียมงาน"
         try:
+            if self.task == "quarterly_daily":
+                from .quarterly_daily import QuarterlyDatabase, prepare_rows
+
+                stage = "อ่านข้อมูล Quarterly"
+                records, summary, workbook = prepare_rows(source, reference.match, runtime["decrypt"], job, fingerprint)
+                stage = "นำเข้า " + TASKS[self.task]
+                self.ledger.update(unit_key, fingerprint, database="pending", stage=stage)
+                job.database_outcome = "not_saved"
+                with QuarterlyDatabase(self.settings["database"], "daily") as database:
+                    count = database.import_rows(records, False, job)
+                send_report = runtime["mail"]["enabled"]
+                self.ledger.update(unit_key, fingerprint, status="success", database="verified", stage=stage,
+                                   records=count, mail="failed" if send_report else "not_requested")
+                detail = f"{stage} {count:,} รายการ"
+                if summary["held_buckets"]:
+                    detail += f" พัก {summary['held_buckets']:,} Bucket เพื่อตรวจสอบ"
+                mail_status = "not_requested"
+                if send_report:
+                    self.quarterly_retries.add(fingerprint)
+                    mail_status, mail_detail = self.send_quarterly_report(
+                        reference, outlook, runtime, job, unit_key, fingerprint, workbook, summary, count)
+                    detail += " | " + mail_detail
+                receipt = job.finish(TASKS[self.task], "success", detail, summary | {
+                    "records": count, "database": "verified", "table": "dbo_QPFM_DAILY",
+                    "mail": mail_status, "attachment": self.ledger.data["files"][fingerprint].get("mail_attachment"),
+                    "outputs": [],
+                })
+                self.notify({"kind": "complete", "receipt": receipt})
+                return receipt
             if self.task == "payment_online":
                 workbook = unpack_archive(source, job, runtime["decrypt"], runtime["scan"]["excel_regex"])
                 round_number = int(reference.match["round"])
@@ -219,6 +314,8 @@ class FileWorkflowService(PerformanceService):
                                  else "จัดทำรายงานและเปิด Draft แล้ว", {"outputs": outputs, "records": rows})
         except BaseException as error:
             state = self.ledger.data["files"][fingerprint]
+            if self.task == "quarterly_daily" and state["database"] == "verified":
+                raise
             if state["database"] == "pending":
                 state["database"] = getattr(job, "database_outcome", "unknown")
             if state["mail"] == "pending":
@@ -238,6 +335,74 @@ class FileWorkflowService(PerformanceService):
                     forwarded.Close(1)
                 except Exception:
                     pass
+        self.notify({"kind": "complete", "receipt": receipt})
+        return receipt
+
+    def send_quarterly_report(self, reference, outlook, runtime, job, unit_key, fingerprint, workbook, summary, count):
+        from .quarterly_daily import confirmation_text
+
+        forwarded = None
+        attempted = False
+        try:
+            path, expected_hash = workbook
+            path = Path(path)
+            job.check()
+            if digest(path) != expected_hash:
+                raise ValidationError("ไฟล์ Excel Quarterly เปลี่ยนจากหลักฐานการนำเข้า")
+            job.progress(95, "สร้าง ZIP Quarterly")
+            mail = dict(runtime["mail"])
+            mail["body_prefix"] = confirmation_text(summary, count)
+            attachment = package_files([path], mail, job, path.stem)
+            attachment_hash = digest(attachment)
+            if digest(path) != expected_hash:
+                raise ValidationError("ไฟล์ Excel Quarterly เปลี่ยนระหว่างสร้าง ZIP")
+            forwarded = outlook.prepare_forward(reference, attachment, mail)
+            job.check()
+            if digest(attachment) != attachment_hash:
+                raise ValidationError("ZIP Quarterly เปลี่ยนก่อนส่งเมล")
+            self.ledger.update(unit_key, fingerprint, mail="pending", mail_attachment=str(attachment),
+                               mail_attachment_sha256=attachment_hash)
+            attempted = True
+            outcome = outlook.deliver(forwarded, mail)
+            if outcome not in ("sent", "draft_opened"):
+                raise ValidationError("Outlook ไม่ยืนยันผลการส่ง Quarterly")
+            forwarded = None
+        except Exception as error:
+            status = "unknown" if attempted else "failed"
+            self.ledger.update(unit_key, fingerprint, mail=status)
+            job.log(safe_trace(error, runtime))
+            detail = "กรุณาตรวจอีเมลที่ส่งแล้วใน Outlook" if attempted else "เตรียมอีเมล Quarterly ไม่สำเร็จ"
+            if not attempted and isinstance(error, ValidationError):
+                detail += " | " + str(error)
+            return status, detail
+        finally:
+            if forwarded is not None:
+                try:
+                    forwarded.Close(1)
+                except Exception as error:
+                    job.log(safe_trace(error, runtime))
+        self.ledger.update(unit_key, fingerprint, mail=outcome)
+        return outcome, "ส่งอีเมลพร้อม ZIP แล้ว" if outcome == "sent" else "เปิด Draft พร้อม ZIP แล้ว"
+
+    def retry_quarterly_mail(self, reference, runtime, outlook, unit_key, fingerprint):
+        from .quarterly_daily import retained_workbook
+
+        self.quarterly_retries.add(fingerprint)
+        state = self.ledger.data["files"][fingerprint]
+        job = RoutineJob(Path(self.settings["work"]) / (now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:8]),
+                         self.settings, self.stop, self.notify)
+        try:
+            path, expected_hash, summary = retained_workbook(state)
+        except Exception as error:
+            job.log(safe_trace(error, runtime))
+            summary = {}
+            status, detail = "failed", "ไม่พบหลักฐานไฟล์ Excel Quarterly สำหรับส่งซ้ำ"
+        else:
+            status, detail = self.send_quarterly_report(reference, outlook, runtime, job, unit_key, fingerprint,
+                                                        (path, expected_hash), summary, summary["records"])
+        receipt = job.finish(TASKS[self.task], "success" if status in ("sent", "draft_opened") else "failed",
+                             detail, summary | {"database": "verified", "mail": status,
+                                                "import_job": state["job"], "attachment": state.get("mail_attachment")})
         self.notify({"kind": "complete", "receipt": receipt})
         return receipt
 
@@ -266,7 +431,12 @@ def run(values, stop, notify=None, once=False):
                     with DailyDatabase(values['database']) as database:database.schema()
                     service=PerformanceService(task_config(values,task),stop,task_notify,
                         legacy_loader=lambda _,name=task:runtime_settings(values,name))
-                else:service=FileWorkflowService(values,task,stop,task_notify)
+                else:
+                    if task == 'quarterly_daily':
+                        from .quarterly_daily import QuarterlyDatabase
+                        with QuarterlyDatabase(values['database'], 'daily') as database:
+                            database.schema()
+                    service=FileWorkflowService(values,task,stop,task_notify)
                 services[task]=service
                 if task=="enforcement" and not runtime_settings(values,task)["mail"].get("to"):
                     task_notify({"kind":"status","step":"Enforcement: จะเตรียม PDF/Excel ก่อน และรอระบุผู้รับก่อนส่งเมล"})

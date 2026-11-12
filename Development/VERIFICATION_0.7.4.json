@@ -1,0 +1,55 @@
+{
+  "status": "verified",
+  "version": "0.7.4",
+  "source_commit_is_base_revision": true,
+  "unit_tests_passed": 143,
+  "checks": {
+    "version": "0.7.4",
+    "mode": "package",
+    "frozen_source_sha256": {
+      "routine": "03a7d9fe8511a3797f15afcadbd2e0576d40e0e9eabb736abb0198ccbd391356",
+      "routine.settings": "8c384d7cb6d6827a6d2ed8007017ee0e7fdf2f8412f7da3172a4789e8b39a866",
+      "routine.monitoring": "ccc5a5f638bba74f4b1dfacf96b651fbe2afb34389694a373496b1353b6fb1d3",
+      "routine.quarterly_daily": "e3a25e2d6d3d62a6a1f34d88e26964b5c3606fad197da54cd9d79c9b3992a263",
+      "routine.workflows": "7df6ee6c4a221545aea560981b8d64c615763460933a5e227624154b8547409b",
+      "routine.outlook": "47f9aa9817816b7ce78827ea1961a14819e2dbb8fb4c0ee01288c6a174de84a5",
+      "routine.ui_all": "7315ca0f595c405844d171ed78fd6718f1c7c11893538a8f369c05620d5a4fa2"
+    },
+    "frozen_quarterly_tests_passed": 10,
+    "exe_sha256": "8b247a2298f520be9f9a99efe93f0a2af08b4d875fd5db5dc3380182baea9c12",
+    "retained_workbook": {
+      "file": "2026_Quarterly_OA_Performance_Q4(Nov26).xls",
+      "sha256": "bb2ed391c1eee3eb77756afab75759402d11deb22c2bc92a87e87bcfc28e72bf",
+      "verified_import_rows": 4390
+    },
+    "quarterly_confirmation": {
+      "migrated_recipient": "datasupport@tradeconnection.co.th",
+      "blank_disables": true,
+      "uses_global_delivery_mode": true
+    },
+    "monitor": {
+      "tab_count": 3,
+      "status": "นำเข้าล่าสุด 4,390 แถว (261110) | รอ 261109",
+      "text_pixels": 292,
+      "column_pixels": 320,
+      "window_pixels": 1000
+    },
+    "packaged_launch": {
+      "token_elevation": 0,
+      "exit_code": 0
+    },
+    "status": "verified",
+    "production_database_writes": 0,
+    "emails_sent": 0
+  },
+  "production_send_test": "not run",
+  "promotion": {
+    "shortcut": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\FKP_Routine_System.lnk",
+    "target": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Program\\FKP_Routine_System_0.7.4\\FKP_Routine_System.exe",
+    "backup": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Archive\\ReleasesReplaced_20261111_114745",
+    "previous_release": "archived",
+    "program_items": [
+      "FKP_Routine_System_0.7.4"
+    ]
+  }
+}

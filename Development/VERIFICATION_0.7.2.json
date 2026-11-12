@@ -1,0 +1,52 @@
+{
+  "status": "verified",
+  "version": "0.7.2",
+  "source_commit_is_base_revision": true,
+  "unit_tests_passed": 140,
+  "checks": {
+    "version": "0.7.2",
+    "mode": "package",
+    "frozen_source_sha256": {
+      "routine": "95cadca9f3dd564900412518efee94de6da0a2858b5d7fe7783492f1d22e1dd7",
+      "routine.settings": "d1a6018e3c53acc4944cb55e8d2b33ba33a4d57ad32777f4b2ebb47a67472e90",
+      "routine.monitoring": "ccc5a5f638bba74f4b1dfacf96b651fbe2afb34389694a373496b1353b6fb1d3",
+      "routine.quarterly_daily": "e1f34d7941b3951a55044676348c06a1446b689fd36eb01e2e0d3072ebf29acd",
+      "routine.workflows": "c9f609eb2906466d52d6f4ba82fb31ba66ecce371d127952f4beb4d4faef0557",
+      "routine.ui_all": "459df2c3eabf9ee463bb6e98ab435e8f707559ef6360a9e4da50dbeb30876120"
+    },
+    "frozen_quarterly_tests_passed": 7,
+    "exe_sha256": "acc8ad571b87a2ad1b09e694b4f492fcee6d55e39fb2eefb5f9b3f34cc5c8fcc",
+    "monitor": {
+      "tab_count": 3,
+      "status": "นำเข้าล่าสุด 4,390 แถว (261110) | รอ 261109",
+      "text_pixels": 292,
+      "column_pixels": 320,
+      "window_pixels": 1000
+    },
+    "packaged_launch": {
+      "token_elevation": 0,
+      "exit_code": 0
+    },
+    "status": "verified",
+    "production_database_writes": 0,
+    "emails_sent": 0
+  },
+  "verified_production_readback": {
+    "source": "261110_A1015_A1015_Quarterly_OA_Performance_Q4_Nov26.zip.gpg",
+    "file_sha256": "57bb5c3ab7e824f82c3b21cffa6e697c10a07ff22afbf5420f23430a34125018",
+    "date_stamp": "2026-11-10",
+    "month": "NOV-26",
+    "table": "dbo_QPFM_DAILY",
+    "row_count": 4390,
+    "held_buckets": 128
+  },
+  "promotion": {
+    "shortcut": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\FKP_Routine_System.lnk",
+    "target": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Program\\FKP_Routine_System_0.7.2\\FKP_Routine_System.exe",
+    "backup": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Archive\\ReleasesReplaced_20261110_111733",
+    "previous_release": "archived",
+    "program_items": [
+      "FKP_Routine_System_0.7.2"
+    ]
+  }
+}

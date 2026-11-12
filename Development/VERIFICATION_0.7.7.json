@@ -1,0 +1,61 @@
+{
+  "status": "verified",
+  "version": "0.7.7",
+  "unit_tests_passed": 145,
+  "checks": {
+    "version": "0.7.7",
+    "mode": "package",
+    "frozen_source_sha256": {
+      "routine": "78e9bc9b218fb4f2cda64bb12f4c61566b2d3d06f05efdce93b15b1f4adef930",
+      "routine.settings": "455ff71a7e221c63c545bbf2522edbe260c75e5acb2fdb8373a1072259bb0ea5",
+      "routine.monitoring": "ccc5a5f638bba74f4b1dfacf96b651fbe2afb34389694a373496b1353b6fb1d3",
+      "routine.vendor.fkp.quarterly_database": "058eb17a4b7a000c5a3cb7a38c5c34eb018b1c3caf1823594782083f64be866b",
+      "routine.vendor.fkp.quarterly": "992ed37456918ba30d7c0542624eb6d1eb90910bcd570fadd254dea4fbffbea0",
+      "routine.quarterly_daily": "a9de093c246a676f3767f749c44cd68c8cebce60afdb7225985634f4ab4714fa",
+      "routine.files": "f30aebc321b77baea11b2e95b7a2b017dc1329e01915af138088f205cdbc3e32",
+      "routine.workflows": "98618ce9d7d461f0dc449b39c350fce591315a229b0dd010d1a1633b958bb31f",
+      "routine.outlook": "47f9aa9817816b7ce78827ea1961a14819e2dbb8fb4c0ee01288c6a174de84a5",
+      "routine.ui_all": "35d0ab3ae6d08b09df2aff69a5f84bf70b249a5d385e84fbde08f7ccbff1c53e"
+    },
+    "frozen_quarterly_tests_passed": 12,
+    "exe_sha256": "f0cc628cfa205fbb231f5c108d836c070498bb94847d6854fa0e28d75138239b",
+    "quarterly_confirmation": {
+      "migrated_recipient": "datasupport@tradeconnection.co.th",
+      "blank_disables": true,
+      "uses_global_delivery_mode": true
+    },
+    "quarterly_settings_round_trip": {
+      "to_count": 2,
+      "cc_count": 2,
+      "body_editor_removed": true
+    },
+    "monitor": {
+      "tab_count": 3,
+      "status": "นำเข้าล่าสุด 4,390 แถว (261110) | รอ 261109",
+      "text_pixels": 292,
+      "column_pixels": 320,
+      "window_pixels": 1000
+    },
+    "packaged_launch": {
+      "token_elevation": 0,
+      "exit_code": 0
+    },
+    "status": "verified",
+    "production_database_writes": 0,
+    "emails_sent": 0
+  },
+  "intake": {
+    "read_only_source": "261112_A1015_A1015_Quarterly_OA_Performance_Q4_Nov26.zip",
+    "eligible_rows": 4416,
+    "held_buckets": 126,
+    "verified_after_simulated_disappearance": true
+  },
+  "production_sql_count_before_retry": 0,
+  "production_import_test": "not run",
+  "production_send_test": "not run",
+  "target": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Program\\FKP_Routine_System_0.7.7\\FKP_Routine_System.exe",
+  "previous_releases": {
+    "0.7.6": "archived",
+    "0.7.5": "archived"
+  }
+}

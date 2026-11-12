@@ -1,0 +1,70 @@
+{
+  "status": "verified",
+  "version": "0.7.6",
+  "source_commit_is_base_revision": true,
+  "unit_tests_passed": 143,
+  "checks": {
+    "version": "0.7.6",
+    "mode": "package",
+    "frozen_source_sha256": {
+      "routine": "c2eeb976654cf5f291d6b0471f6eb796cf026b6159cdbd1e8d872b3ff2ddd226",
+      "routine.settings": "455ff71a7e221c63c545bbf2522edbe260c75e5acb2fdb8373a1072259bb0ea5",
+      "routine.monitoring": "ccc5a5f638bba74f4b1dfacf96b651fbe2afb34389694a373496b1353b6fb1d3",
+      "routine.vendor.fkp.quarterly_database": "058eb17a4b7a000c5a3cb7a38c5c34eb018b1c3caf1823594782083f64be866b",
+      "routine.vendor.fkp.quarterly": "992ed37456918ba30d7c0542624eb6d1eb90910bcd570fadd254dea4fbffbea0",
+      "routine.quarterly_daily": "e3a25e2d6d3d62a6a1f34d88e26964b5c3606fad197da54cd9d79c9b3992a263",
+      "routine.workflows": "97da8adce616923db2ca68fa3149ca3572bf24ec48d6b6c95e1968f61746ba45",
+      "routine.outlook": "47f9aa9817816b7ce78827ea1961a14819e2dbb8fb4c0ee01288c6a174de84a5",
+      "routine.ui_all": "35d0ab3ae6d08b09df2aff69a5f84bf70b249a5d385e84fbde08f7ccbff1c53e"
+    },
+    "frozen_quarterly_tests_passed": 10,
+    "exe_sha256": "df4d8a745227f2ad7e49299f2f121670253f119e664494e2d886dbf4a70d6b04",
+    "quarterly_confirmation": {
+      "migrated_recipient": "datasupport@tradeconnection.co.th",
+      "blank_disables": true,
+      "uses_global_delivery_mode": true
+    },
+    "quarterly_settings_round_trip": {
+      "to_count": 2,
+      "cc_count": 2,
+      "body_editor_removed": true
+    },
+    "monitor": {
+      "tab_count": 3,
+      "status": "นำเข้าล่าสุด 4,390 แถว (261110) | รอ 261109",
+      "text_pixels": 292,
+      "column_pixels": 320,
+      "window_pixels": 1000
+    },
+    "packaged_launch": {
+      "token_elevation": 0,
+      "exit_code": 0
+    },
+    "status": "verified",
+    "production_database_writes": 0,
+    "emails_sent": 0
+  },
+  "workbook_and_live_readonly_schema": {
+    "reference": "FKP Performance 6.4.2 033fc04c589477668cbca9c5e84de6afcf108009",
+    "matched_reference_rows": 4976,
+    "visible_sheets": 22,
+    "ready_rows": 4390,
+    "ready_rows_with_std": 3081,
+    "held_buckets": 128,
+    "daily_std_sql_type": "decimal(10,2) NULL",
+    "source_sha256": "bb2ed391c1eee3eb77756afab75759402d11deb22c2bc92a87e87bcfc28e72bf",
+    "production_database_writes": 0
+  },
+  "production_send_test": "not run",
+  "production_import_test": "not run",
+  "promotion": {
+    "shortcut": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\FKP_Routine_System.lnk",
+    "target": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Program\\FKP_Routine_System_0.7.6\\FKP_Routine_System.exe",
+    "backup": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Archive\\ReleasesReplaced_20261111_145358",
+    "previous_release": "retained",
+    "program_items": [
+      "FKP_Routine_System_0.7.5",
+      "FKP_Routine_System_0.7.6"
+    ]
+  }
+}

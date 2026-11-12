@@ -6,7 +6,7 @@ from unittest.mock import patch
 import tempfile,unittest,zipfile
 import pyzipper
 from routine.triggers import match_mail,names,infer_sources
-from routine.matching import locate_body_file
+from routine.matching import body_names,locate_body_file
 from routine.outlook import Outlook
 from routine.settings import default_settings,runtime_settings
 from routine.workflows import FileWorkflowService,run
@@ -15,6 +15,22 @@ from routine.vendor.fkp.persistence import BANGKOK,now
 import threading
 
 class ClassifyTests(unittest.TestCase):
+    def test_document_quote_does_not_supply_a_filename_or_date(self):
+        subject = 'เอกสารลูกค้าจาก E-Mail กลาง รอบ1_09112026'
+        old_name = 'A10xxL_Document_Round2_06112026'
+        for quote_header in (
+            'From: sender\r\nSent: Friday\r\nTo: recipient\r\nSubject: previous round\r\n',
+            'จาก: ผู้ส่ง\nส่งเมื่อ: วันศุกร์\nถึง: ผู้รับ\nเรื่อง: รอบก่อน\n',
+            '-----Original Message-----\r\n',
+        ):
+            with self.subTest(quote_header=quote_header):
+                body = 'เอกสารลูกค้าอัปโหลดแล้ว\n\n' + quote_header + old_name
+                result = match_mail('customer_documents', subject, body)
+                self.assertNotIn('trigger_error', result)
+                self.assertEqual((result['round'], result['mail_date']), ('1', '09112026'))
+                self.assertEqual(result['file_names'], [])
+                self.assertEqual(body_names(body, 'customer_documents'), [])
+
     def test_actual_document_subject_typo_xx_and_missing_extension_uses_body_round_date(self):
         found=match_mail('customer_documents','เอกสารลูกค้าจาก E-Mail กลาง รอบ2 PM_2902026','A10xxL_Document_Round2_29102026',received_date='261029')
         self.assertEqual(found['file_names'],['A1015L_Document_Round2_29102026'])
@@ -95,7 +111,7 @@ class ClassifyTests(unittest.TestCase):
 
 
 class RealScannerFlowTests(unittest.TestCase):
-    def test_read_mail_wrong_subject_xx_no_extension_reaches_zip_and_deduplicates(self):
+    def test_read_mail_with_quoted_old_round_delivers_current_file_once(self):
         with tempfile.TemporaryDirectory() as temp:
             folder=Path(temp);values=default_settings()
             values.update(logs_root=str(folder/'Logs'),output_root=str(folder/'Completed'))
@@ -103,11 +119,15 @@ class RealScannerFlowTests(unittest.TestCase):
             values['archive']['archive_processed_files']=False
             values['secrets']={'zip_password':'fixture-zip','passphrase':''}
             values['mail']['workflow_recipients']['customer_documents']={'to':['fixture-documents'],'cc':[]}
-            source=folder/'261029_A1015L_A1015L_Document_Round2_29102026.zip.gpg';source.write_bytes(b'encrypted fixture')
             date=now();day=date.strftime('%d%m%Y');stamp=date.strftime('%y%m%d')
-            source.rename(folder/(stamp+'_A1015L_A1015L_Document_Round2_'+day+'.zip.gpg'))
+            source=folder/(stamp+'_A1015L_A1015L_Document_Round2_'+day+'.zip.gpg')
+            source.write_bytes(b'encrypted fixture')
+            old_source=folder/'261106_A1015L_A1015L_Document_Round1_06112026.zip.gpg'
+            old_source.write_bytes(b'quoted fixture')
             mail=SimpleNamespace(Class=43,EntryID='fixture-read',Subject='เอกสารลูกค้าจาก E-Mail กลาง รอบ2 PM_2902026',
-                Body='A10xxL_Document_Round2_'+day,UnRead=False,ReceivedTime=date,Attachments=SimpleNamespace(Count=0))
+                Body=('A10xxL_Document_Round2_'+day+'\r\n\r\nFrom: sender\r\nSent: Friday\r\n'
+                      'To: recipient\r\nSubject: previous round\r\n\r\nA10xxL_Document_Round1_06112026'),
+                UnRead=False,ReceivedTime=date,Attachments=SimpleNamespace(Count=0))
             items=SimpleNamespace(Count=1,Sort=lambda *a:None,Item=lambda _:mail)
             inbox=SimpleNamespace(Items=items);inbox.Folders=SimpleNamespace(Item=lambda _:inbox)
             store=SimpleNamespace(DisplayName='fixture',StoreID='store',GetRootFolder=lambda:inbox,GetDefaultFolder=lambda _:inbox)
@@ -125,6 +145,7 @@ class RealScannerFlowTests(unittest.TestCase):
             adapter=Adapter();events=[]
             service=FileWorkflowService(values,'customer_documents',notify=events.append,outlook=adapter)
             def decrypt(command,**kwargs):
+                self.assertEqual(Path(command[-1]).name, source.name)
                 output=Path(command[command.index('--output')+1])
                 with zipfile.ZipFile(output,'w') as archive:archive.writestr('nested/document.pdf',b'fixture pdf')
                 return SimpleNamespace(returncode=0)

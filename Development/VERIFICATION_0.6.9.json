@@ -1,0 +1,47 @@
+{
+  "version": "0.6.9",
+  "status": "verified",
+  "unit_tests_passed": 132,
+  "frozen_modules": {
+    "routine.triggers": {
+      "source": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Development\\routine\\triggers.py",
+      "sha256": "5ca15bcfc55d4796ad06b5a15c4ca14ad022735f1427e6025d68e7b0d13d9225",
+      "equals_frozen": true
+    },
+    "routine.matching": {
+      "source": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Development\\routine\\matching.py",
+      "sha256": "9036ea9b24f95ebd04d0bcdb2a0efdcb46ed603466448e76fc1b5926846c1c9c",
+      "equals_frozen": true
+    },
+    "routine": {
+      "source": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Development\\routine\\__init__.py",
+      "sha256": "15274e029e3fa773e0951f5e01b251003debd17cefe2e5ecbdc1834901a6ed6a",
+      "equals_frozen": true
+    }
+  },
+  "input_msg_sha256": "a3785a835f1cbfd1309b54bf8b9b23aa1fe237f2adc3de7d5349094a343d9716",
+  "selected_document": "A1015L_Document_Round1_09112026.zip.gpg",
+  "round": "1",
+  "document_date": "09112026",
+  "fixture_candidates": 1,
+  "bundled_gpg": "gpg (GnuPG) 2.0.22 (Gpg4win 2.2.1)",
+  "exe_sha256": "ed767220360f7bc9301ffe08e9b0fa49631f91f3763b3def5f7168545660d3a0",
+  "idle_launch": {
+    "token_elevation": 0,
+    "exit_code": 0
+  },
+  "live_deliveries_tested": false,
+  "promotion": {
+    "status": "promoted",
+    "version": "0.6.9",
+    "old_release_cleanup": "archived",
+    "backup_folder": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Archive\\ReleasesReplaced_20261109_110308",
+    "main_shortcut": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\FKP_Routine_System.lnk",
+    "current_target": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Program\\FKP_Routine_System_0.6.9\\FKP_Routine_System.exe",
+    "program_items": [
+      "FKP_Routine_System_0.6.9"
+    ],
+    "exe_sha256": "ed767220360f7bc9301ffe08e9b0fa49631f91f3763b3def5f7168545660d3a0",
+    "production_emails_sent": 0
+  }
+}

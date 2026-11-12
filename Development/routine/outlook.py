@@ -1,6 +1,6 @@
 """Outlook adapter; no mail is sent merely by loading settings or scanning."""
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from html import escape
 import re
 
@@ -15,6 +15,17 @@ class MailRef:
     subject: str
     body: str
     match: dict
+
+
+def performance_received_time(mail):
+    """Use the UTC delivery property, avoiding a mislabeled local COM ReceivedTime."""
+    try:
+        received = mail.PropertyAccessor.GetProperty(
+            "http://schemas.microsoft.com/mapi/proptag/0x0E060040")
+        # MAPI returns UTC wall-clock fields; the COM timezone label is not authoritative.
+        return received.replace(tzinfo=timezone.utc).astimezone(BANGKOK)
+    except Exception as error:
+        raise ValidationError("อ่านวันรับเมล Performance ไม่สำเร็จ กรุณาตรวจบันทึกงาน") from error
 
 
 class Outlook:
@@ -47,7 +58,10 @@ class Outlook:
             mail = items.Item(index)
             if int(getattr(mail, "Class", 0)) != 43:
                 continue
-            received = mail.ReceivedTime
+            received = (performance_received_time(mail)
+                        if settings.get("flexible_trigger") in ("performance", "quarterly_daily")
+                        or settings.get("processor") == "performance"
+                        else mail.ReceivedTime)
             if received.tzinfo is None:
                 received = received.replace(tzinfo=BANGKOK)
             if received < earliest:

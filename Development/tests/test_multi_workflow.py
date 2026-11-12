@@ -35,12 +35,13 @@ class MultiTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def test_four_tasks_and_new_payment_path(self):
+    def test_workflow_log_paths_and_payment_database(self):
         self.assertEqual(set(self.values["workflows"]), set(TASKS))
         self.assertTrue(self.values["payment_database"].endswith("FKP Payment Online Round.mdb"))
         for task in TASKS:
             cfg = task_config(self.values, task)
-            self.assertTrue(cfg["logs"].endswith(TASKS[task]))
+            label = "Quarterly_Daily" if task == "quarterly_daily" else TASKS[task]
+            self.assertEqual(Path(cfg["logs"]).name, label)
             self.assertNotIn("KUMA BOT", cfg["logs"])
 
     def test_profile_roundtrip_is_encrypted_and_does_not_write_install_folder(self):

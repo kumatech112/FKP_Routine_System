@@ -1,0 +1,219 @@
+{
+  "version": "0.6.8",
+  "status": "verified",
+  "unit_tests_passed": 131,
+  "unit_test_log": "Archive/tests_0.6.8.log",
+  "commands": [
+    "python -m py_compile routine/daily.py routine/vendor/fkp/daily.py tests/test_daily_flow.py",
+    "python -m unittest discover -s tests -v",
+    "python main.py --verify-source <isolated source> --verification-root <SourceRun>",
+    "python build.py with pinned PyInstaller 6.20.0",
+    "FKP_Routine_System.exe --verify-source <isolated source> --verification-root <PackagedRun>",
+    "python Archive/verification_0.6.8_report/verify_saved_reports.py PackagedRun",
+    "python Archive/verification_0.6.8_report/verify_native_report.py"
+  ],
+  "saved_report_audit": {
+    "status": "verified",
+    "mail_report": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Archive\\verification_0.6.8_report\\PackagedRun\\Process\\01_Daily_Recovery_Performance_Oct26.xlsx",
+    "sheets": [
+      {
+        "sheet": "SummaryByOACode",
+        "oa15_rows_yellow_and_bold": 0,
+        "value_formula_differences": 0
+      },
+      {
+        "sheet": "FC",
+        "oa15_rows_yellow_and_bold": 36,
+        "value_formula_differences": 0
+      },
+      {
+        "sheet": "LTS",
+        "oa15_rows_yellow_and_bold": 31,
+        "value_formula_differences": 0
+      },
+      {
+        "sheet": "TES",
+        "oa15_rows_yellow_and_bold": 24,
+        "value_formula_differences": 0
+      },
+      {
+        "sheet": "BAY",
+        "oa15_rows_yellow_and_bold": 21,
+        "value_formula_differences": 0
+      },
+      {
+        "sheet": "KAMC",
+        "oa15_rows_yellow_and_bold": 12,
+        "value_formula_differences": 0
+      },
+      {
+        "sheet": "KHB",
+        "oa15_rows_yellow_and_bold": 25,
+        "value_formula_differences": 0
+      },
+      {
+        "sheet": "KCC&HP",
+        "oa15_rows_yellow_and_bold": 6,
+        "value_formula_differences": 0
+      },
+      {
+        "sheet": "CCP",
+        "oa15_rows_yellow_and_bold": 17,
+        "value_formula_differences": 0
+      },
+      {
+        "sheet": "PWB",
+        "oa15_rows_yellow_and_bold": 10,
+        "value_formula_differences": 0
+      }
+    ],
+    "total_oa15_rows_yellow_and_bold": 182,
+    "copied_object_parts": [],
+    "stage01_all_values_and_formulas_equal_previous_output": true,
+    "stage05_records_equal_previous_output": true,
+    "stage05_record_count": 1218,
+    "original_source_sha256": "6b730d6f07b7d4359a988bd3fafc4a72823683aabffbb9bbf681395578ff62c4",
+    "source_copy_equals_original": true,
+    "stage01_sha256": "f22e7673bc676e0bb5a6d3a265c80e50a33ac2dedf5d064549f701b5b88d5257",
+    "production_emails_sent": 0,
+    "production_database_writes": 0,
+    "production_sources_archived": false
+  },
+  "native_excel": {
+    "status": "verified",
+    "report_hash_unchanged": true,
+    "views": [
+      {
+        "sheet": "SummaryByOACode",
+        "range": "B2:N15",
+        "shapes": 0,
+        "ole_objects": 0,
+        "excel_reopen": "verified"
+      },
+      {
+        "sheet": "FC",
+        "range": "B25:L31",
+        "shapes": 0,
+        "ole_objects": 0,
+        "excel_reopen": "verified"
+      },
+      {
+        "sheet": "LTS",
+        "range": "B21:L27",
+        "shapes": 0,
+        "ole_objects": 0,
+        "excel_reopen": "verified"
+      },
+      {
+        "sheet": "TES",
+        "range": "B22:L28",
+        "shapes": 0,
+        "ole_objects": 0,
+        "excel_reopen": "verified"
+      },
+      {
+        "sheet": "BAY",
+        "range": "B31:L37",
+        "shapes": 0,
+        "ole_objects": 0,
+        "excel_reopen": "verified"
+      },
+      {
+        "sheet": "KAMC",
+        "range": "B135:L141",
+        "shapes": 0,
+        "ole_objects": 0,
+        "excel_reopen": "verified"
+      },
+      {
+        "sheet": "KHB",
+        "range": "B106:L112",
+        "shapes": 0,
+        "ole_objects": 0,
+        "excel_reopen": "verified"
+      },
+      {
+        "sheet": "KCC&HP",
+        "range": "B151:L157",
+        "shapes": 0,
+        "ole_objects": 0,
+        "excel_reopen": "verified"
+      },
+      {
+        "sheet": "CCP",
+        "range": "B95:L101",
+        "shapes": 0,
+        "ole_objects": 0,
+        "excel_reopen": "verified"
+      },
+      {
+        "sheet": "PWB",
+        "range": "B173:L179",
+        "shapes": 0,
+        "ole_objects": 0,
+        "excel_reopen": "verified"
+      }
+    ]
+  },
+  "frozen_source": {
+    "status": "verified",
+    "modules": {
+      "routine.daily": {
+        "source": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Development\\routine\\daily.py",
+        "sha256": "05fec2a118c7a880419cafe20a58ec363088213a3289e64b6237b4600a6240d8",
+        "equals_frozen": true
+      },
+      "routine.vendor.fkp.daily": {
+        "source": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Development\\routine\\vendor\\fkp\\daily.py",
+        "sha256": "7284dc6bfba5d044ed94d432b6915a17c9fb7659382bf7bbc32b3a72ee16cff9",
+        "equals_frozen": true
+      },
+      "routine.outlook": {
+        "source": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Development\\routine\\outlook.py",
+        "sha256": "6aba2ae70b31f5632acadc31ee419113c8b22efc5ffec7dfb7cde3a5ef47bae7",
+        "equals_frozen": true
+      },
+      "routine": {
+        "source": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Development\\routine\\__init__.py",
+        "sha256": "c306eb388c76ad00346071a86ff286158f3da860ec876d2b876337cb751ae39f",
+        "equals_frozen": true
+      }
+    },
+    "private_profile_or_database_files": [],
+    "exe_sha256": "27955dce2fae96677eb45b114b364a8e713ceaab8e9addc62021acaec3904a1f"
+  },
+  "production_emails_sent": 0,
+  "production_database_writes": 0,
+  "production_sources_archived": false,
+  "other_workflows_changed": false,
+  "source_and_template_business_logic_changed": false,
+  "not_run": [
+    "Production SQL import and live email delivery were not run.",
+    "Another Windows account was not available."
+  ],
+  "main_shortcut_launch": {
+    "status": "verified",
+    "version": "0.6.8",
+    "main_shortcut_target": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Program\\FKP_Routine_System_0.6.8\\FKP_Routine_System.exe",
+    "token_elevation": 0,
+    "exit_code": 0,
+    "production_start_clicked": false,
+    "production_emails_sent": 0,
+    "production_database_writes": 0
+  },
+  "promotion": {
+    "status": "promoted",
+    "version": "0.6.8",
+    "old_release_cleanup": "archived_with_all_file_hashes_verified",
+    "old_release_backup": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Archive\\ReleasesReplaced_20261106_225601\\FKP_Routine_System_0.6.7",
+    "verified_archive_files": 1417,
+    "main_shortcut": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\FKP_Routine_System.lnk",
+    "current_target": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Program\\FKP_Routine_System_0.6.8\\FKP_Routine_System.exe",
+    "program_items": [
+      "FKP_Routine_System_0.6.8"
+    ],
+    "exe_sha256": "27955dce2fae96677eb45b114b364a8e713ceaab8e9addc62021acaec3904a1f",
+    "production_emails_sent": 0,
+    "production_database_writes": 0
+  }
+}

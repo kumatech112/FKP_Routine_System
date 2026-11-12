@@ -1,10 +1,11 @@
 """Daily-only adapter. Mail consumes 01; SQL consumes the verified saved 05."""
 from dataclasses import dataclass
+from datetime import date, timedelta
 from pathlib import Path
 import re
 
 from .config import DAILY_PRODUCTS
-from .vendor.fkp.daily import run_daily, is_sequence
+from .vendor.fkp.daily import run_daily, is_sequence, numeric_or_placeholder
 from .vendor.fkp.database import Database, ComSql
 from .vendor.fkp.domain import Detail, Month, ValidationError, key, number, validate_details
 from .vendor.fkp.persistence import digest, dump
@@ -22,6 +23,22 @@ class DailyArtifacts:
     def verify(self):
         if digest(self.mail_file) != self.mail_hash or digest(self.database_file) != self.database_hash:
             raise ValidationError("ไฟล์ขั้น 01 หรือ 05 เปลี่ยนหลังตรวจสอบ")
+
+
+def saved_date(value):
+    """Read dates from both the native Excel layout and earlier text-date reports."""
+    try:
+        if isinstance(value, str) and re.fullmatch(r"20\d{2}-\d{2}-\d{2}", value):
+            parsed = date.fromisoformat(value)
+        elif type(value) in (int, float) and float(value).is_integer():
+            parsed = date(1899, 12, 30) + timedelta(days=value)
+        else:
+            raise ValueError("Invalid saved date")
+        if 2000 <= parsed.year <= 2099:
+            return parsed.isoformat()
+    except (ValueError, OverflowError) as error:
+        raise ValidationError("วันที่ในไฟล์ขั้น 05 ไม่ถูกต้อง") from error
+    raise ValidationError("วันที่ในไฟล์ขั้น 05 ไม่ถูกต้อง")
 
 
 def records_from_05(path, products=DAILY_PRODUCTS):
@@ -49,14 +66,13 @@ def records_from_05(path, products=DAILY_PRODUCTS):
                 raise ValidationError("Product/Bucket ในขั้น 05 ไม่ครบ")
             if key(value(f"L{rn}")) != month.label:
                 raise ValidationError("เดือนในขั้น 05 ไม่ตรงกับชื่อไฟล์")
-            if not re.fullmatch(r"20\d{2}-\d{2}-\d{2}", str(value(f"K{rn}"))):
-                raise ValidationError("ไม่พบวันที่ทำงานในขั้น 05")
+            saved_date(value(f"K{rn}"))
             result.append(Detail(
-                "daily", month.label, str(value(f"J{rn}")), category,
+                "daily", month.label, saved_date(value(f"J{rn}")), category,
                 int(number(value(f"D{rn}"), 0)),
-                number(value(f"E{rn}"), 4), number(value(f"F{rn}"), 4),
+                number(value(f"E{rn}"), 4), number(numeric_or_placeholder(value(f"F{rn}")), 4),
                 product=product, bucket=str(value(f"I{rn}")),
-                efficiency=number(value(f"G{rn}"), 4),
+                efficiency=number(numeric_or_placeholder(value(f"G{rn}")), 4),
             ))
     return tuple(validate_details(result))
 

@@ -1,0 +1,55 @@
+{
+  "status": "verified",
+  "version": "0.7.5",
+  "source_commit_is_base_revision": true,
+  "unit_tests_passed": 143,
+  "checks": {
+    "version": "0.7.5",
+    "mode": "package",
+    "frozen_source_sha256": {
+      "routine": "eaa2ffab2a305cef4f73abf5d59c76b3ec9ddbcff9e3c6590be3ac7f33bf3e37",
+      "routine.settings": "5402f5d21507788de92dd80f63923ede3d75abbd2d191b501a2852f6900cfb97",
+      "routine.monitoring": "ccc5a5f638bba74f4b1dfacf96b651fbe2afb34389694a373496b1353b6fb1d3",
+      "routine.quarterly_daily": "c351a8a86398c8431c52043abea629487d8f360fec949e04aa825183468ac194",
+      "routine.workflows": "251dd8c466c7d37f80a64da6856304f26b96e7b779e0f0d11dcd98bd95c33076",
+      "routine.outlook": "47f9aa9817816b7ce78827ea1961a14819e2dbb8fb4c0ee01288c6a174de84a5",
+      "routine.ui_all": "bde22f70776cece7f7ccc7a453312f6044fdc04b80909e72131bc76e1f948a6f"
+    },
+    "frozen_quarterly_tests_passed": 10,
+    "exe_sha256": "e6e36c30ea18b118e6127a27e05bee2f59fe4d96051c7419ccdd5f1c92e2c120",
+    "quarterly_confirmation": {
+      "migrated_recipient": "datasupport@tradeconnection.co.th",
+      "blank_disables": true,
+      "uses_global_delivery_mode": true
+    },
+    "quarterly_settings_round_trip": {
+      "to_count": 2,
+      "cc_count": 2,
+      "multiline_body": true
+    },
+    "monitor": {
+      "tab_count": 3,
+      "status": "นำเข้าล่าสุด 4,390 แถว (261110) | รอ 261109",
+      "text_pixels": 292,
+      "column_pixels": 320,
+      "window_pixels": 1000
+    },
+    "packaged_launch": {
+      "token_elevation": 0,
+      "exit_code": 0
+    },
+    "status": "verified",
+    "production_database_writes": 0,
+    "emails_sent": 0
+  },
+  "production_send_test": "not run",
+  "promotion": {
+    "shortcut": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\FKP_Routine_System.lnk",
+    "target": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Program\\FKP_Routine_System_0.7.5\\FKP_Routine_System.exe",
+    "backup": "\\\\10.0.0.97\\kuma$\\Z\\Projects\\FKP_Routine_System\\Archive\\ReleasesReplaced_20261111_131539",
+    "previous_release": "archived",
+    "program_items": [
+      "FKP_Routine_System_0.7.5"
+    ]
+  }
+}
